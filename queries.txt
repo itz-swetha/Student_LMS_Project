@@ -1,0 +1,185 @@
+1. CREATE DATABASE
+use studentLMSDB
+
+2. CREATE COLLECTIONS WITH VALIDATION
+Students Collection
+
+db.createCollection("students", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["name", "email", "course"],
+      properties: {
+        name: { bsonType: "string" },
+        email: {
+          bsonType: "string",
+          pattern: "^.+@.+\\..+$"
+        },
+        course: { bsonType: "string" },
+        age: {
+          bsonType: "int",
+          minimum: 16
+        }
+      }
+    }
+  }
+})
+
+Courses Collection
+
+db.createCollection("courses", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["title", "duration", "instructor"],
+      properties: {
+        title: { bsonType: "string" },
+        duration: {
+          bsonType: "int",
+          minimum: 1
+        },
+        instructor: { bsonType: "string" },
+        level: {
+          enum: ["Beginner", "Intermediate", "Advanced"]
+        }
+      }
+    }
+  }
+})
+Enrollments Collection
+
+db.createCollection("enrollments", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["studentName", "courseTitle", "enrollDate"],
+      properties: {
+        studentName: { bsonType: "string" },
+        courseTitle: { bsonType: "string" },
+        enrollDate: { bsonType: "date" },
+        status: {
+          enum: ["ACTIVE", "COMPLETED", "DROPPED"]
+        }
+      }
+    }
+  }
+})
+
+3. INSERTION
+🔹 Insert One Student
+db.students.insertOne({
+  name: "Swetha",
+  email: "swetha@gmail.com",
+  course: "MERN Stack",
+  age: 20
+})
+
+🔹 Insert Many Students
+db.students.insertMany([
+  {
+    name: "Arun",
+    email: "arun@gmail.com",
+    course: "Java",
+    age: 19
+  },
+  {
+    name: "Meena",
+    email: "meena@gmail.com",
+    course: "Python",
+    age: 21
+  }
+])
+
+🔹 Insert Courses
+db.courses.insertMany([
+  {
+    title: "MERN Stack",
+    duration: 6,
+    instructor: "John",
+    level: "Advanced"
+  },
+  {
+    title: "Java",
+    duration: 4,
+    instructor: "David",
+    level: "Intermediate"
+  }
+])
+
+🔹 Insert Enrollments
+db.enrollments.insertMany([
+  {
+    studentName: "Swetha",
+    courseTitle: "MERN Stack",
+    enrollDate: new Date(),
+    status: "ACTIVE"
+  },
+  {
+    studentName: "Arun",
+    courseTitle: "Java",
+    enrollDate: new Date(),
+    status: "COMPLETED"
+  }
+])
+
+4. READ (VERIFICATION STEP 1)
+db.students.find().pretty()
+db.courses.find().pretty()
+db.enrollments.find().pretty()
+
+5. UPDATE OPERATIONS
+
+🔹 Update Student Age
+db.students.updateOne(
+  { name: "Swetha" },
+  { $set: { age: 22 } }
+)
+
+🔹 Update Course Level
+db.courses.updateOne(
+  { title: "Java" },
+  { $set: { level: "Advanced" } }
+)
+
+🔹 Update Enrollment Status
+db.enrollments.updateOne(
+  { studentName: "Arun" },
+  { $set: { status: "ACTIVE" } }
+)
+
+6. VERIFY UPDATE (VERIFICATION STEP 2)
+
+db.students.find({ name: "Swetha" }).pretty()
+db.courses.find({ title: "Java" }).pretty()
+db.enrollments.find({ studentName: "Arun" }).pretty()
+
+7. DELETE OPERATIONS
+
+db.students.deleteOne({ name: "Meena" })
+db.courses.deleteOne({ title: "Java" })
+db.enrollments.deleteOne({ studentName: "Arun" })
+
+8. VERIFY DELETE (VERIFICATION STEP 3)
+
+db.students.find().pretty()
+db.courses.find().pretty()
+db.enrollments.find().pretty()
+
+9. ADDITIONAL QUERIES
+
+🔹 Students older than 20
+db.students.find({ age: { $gt: 20 } })
+
+🔹 Sort courses by duration
+db.courses.find().sort({ duration: -1 })
+
+🔹 Active enrollments
+db.enrollments.find({ status: "ACTIVE" })
+
+10. VALIDATION TEST 
+// This should FAIL
+db.students.insertOne({
+  name: "Test User",
+  email: "invalidemail",
+  course: 123
+})
