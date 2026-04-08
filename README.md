@@ -1,4 +1,5 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
 # Student LMS (Student Portal)
 
 Modern student-only LMS web application with JWT auth, protected routes, and a clean Tailwind UI.
@@ -108,3 +109,6 @@ It includes multiple experiments to understand how collections are created, vali
 - Implement authentication system  
 - Add frontend dashboard  
 >>>>>>> 9fac3c29d0714f69fc4f97196326e1a05bbe0192
+=======
+# Student_LMS_Project
+>>>>>>> 4424de8ba1c516edfae965eeeb930c33e4d1bc50
